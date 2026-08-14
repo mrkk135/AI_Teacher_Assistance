@@ -27,8 +27,7 @@ SECRET_KEY = 'django-insecure-8lqc7rq&-*b)+8z-ng9#9i1l&^b_63@gs%z771m5#3l##%(fmm
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = ['.vercel.app', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
