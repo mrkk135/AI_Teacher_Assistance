@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Teacher v5.0 - Your Personal Learning Assistant</title>
+
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <!-- NOTE: Keep all your CSS from v4.0 exactly as it is here -->
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            /* Dark Mode (Default) */
+            --bg-color: #050505;
+            --bg-color-transparent: rgba(5, 5, 5, 0);
+            --nav-bg: rgba(5, 5, 5, 0.7);
+            --section-bg: #0a0a0a;
+            --section-alt-bg: #0f0f11;
+            --card-bg: #121212;
+            --card-hover-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #9aa0a6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --watermark-color: rgba(255, 255, 255, 0.03);
+
+            --btn-primary-bg: #e8e8ed;
+            --btn-primary-text: #000000;
+            --btn-primary-hover-bg: #ffffff;
+
+            --input-bg: #1a1a1a;
+            --input-focus: #222222;
+            --auth-box-shadow: rgba(0, 0, 0, 0.6);
+
+            /* Brand Colors */
+            --gemini-blue: #4285f4;
+            --gemini-purple: #9b72cb;
+            --gemini-red: #d96570;
+            --gemini-yellow: #fbbc04;
+        }
+
+        /* Light Mode Theme */
+        :root.light-mode {
+            --bg-color: #f8f9fa;
+            --bg-color-transparent: rgba(248, 249, 250, 0);
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --section-bg: #eef2f6;
+            --section-alt-bg: #ffffff;
+            --card-bg: #ffffff;
+            --card-hover-bg: #f1f3f4;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --watermark-color: rgba(0, 0, 0, 0.04);
+
+            --btn-primary-bg: #1a1a1a;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover-bg: #333333;
+
+            --input-bg: #f1f3f4;
+            --input-focus: #e8eaed;
+            --auth-box-shadow: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body,
+        html {
+            width: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* 3D Canvas Background */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            z-index: 101;
+        }
+
+        .nav-container-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-center-right {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        /* Persistent controls contain the Theme toggle & Hamburger */
+        .nav-persistent-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 101;
+        }
+
+        #hamburger-btn {
+            display: none;
+        }
+
+        /* Hidden on desktop by default */
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: none;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 10px 16px;
+            transition: color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            color: var(--gemini-blue);
+        }
+
+        .btn-primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--btn-primary-hover-bg);
+            transform: scale(1.02);
+        }
+
+        /* Icon Buttons */
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--card-hover-bg);
+            color: var(--gemini-blue);
+            transform: scale(1.05);
+        }
+
+        .icon-btn .material-symbols-outlined {
+            font-size: 20px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding: 0 10%;
+        }
+
+        .hero-sparkle {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570, #f9ab00);
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.5a.75.75 0 0 1 .71.53l1.83 5.6a1 1 0 0 0 .64.63l5.6 1.83a.75.75 0 0 1 0 1.42l-5.6 1.83a1 1 0 0 0 -.64.63l-1.83 5.6a.75.75 0 0 1 -1.42 0l-1.83-5.6a1 1 0 0 0 -.63-.63l-5.6-1.83a.75.75 0 0 1 0-1.42l5.6-1.83a1 1 0 0 0 .63-.63l1.83-5.6a.75.75 0 0 1 .71-.53z"/></svg>') center/contain no-repeat;
+            animation: spin 6s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            font-size: 5.5rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            max-width: 700px;
+        }
+
+        .gradient-text {
+            background: -webkit-linear-gradient(74deg, #4285f4 0, #9b72cb 30%, #d96570 70%, #fbbc04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.4;
+            margin-bottom: 48px;
+            font-weight: 300;
+            transition: color 0.4s ease;
+        }
+
+        .btn-cta {
+            background: linear-gradient(90deg, #4285f4, #9b72cb);
+            color: #fff;
+            padding: 16px 32px;
+            border-radius: 32px;
+            font-size: 18px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(66, 133, 244, 0.3);
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(155, 114, 203, 0.5);
+        }
+
+        /* --- SECTIONS --- */
+        .section {
+            position: relative;
+            z-index: 10;
+            padding: 100px 10%;
+            background: var(--section-bg);
+            transition: background-color 0.4s ease;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .section.alt-bg {
+            background: var(--section-alt-bg);
+        }
+
+        .section.transparent-top {
+            background: linear-gradient(to bottom, var(--bg-color-transparent) 0%, var(--section-bg) 15%);
+            border-top: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-header h2 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            transition: transform 0.3s, background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: var(--card-hover-bg);
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .card h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            transition: color 0.4s ease;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .tag-blue {
+            background: rgba(66, 133, 244, 0.1);
+            color: var(--gemini-blue);
+        }
+
+        .tag-purple {
+            background: rgba(155, 114, 203, 0.1);
+            color: var(--gemini-purple);
+        }
+
+        .tag-red {
+            background: rgba(217, 101, 112, 0.1);
+            color: var(--gemini-red);
+        }
+
+        /* STUDY PLAN */
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            position: relative;
+        }
+
+        .step-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, background-color 0.4s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            background: var(--card-hover-bg);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -15px;
+            right: -5px;
+            font-size: 140px;
+            font-weight: 700;
+            color: var(--watermark-color);
+            line-height: 1;
+            z-index: 0;
+            pointer-events: none;
+            transition: color 0.4s ease;
+        }
+
+        .step-card * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            margin-top: 16px;
+        }
+
+        /* FOR STUDENTS */
+        .student-flex {
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+
+        .student-text {
+            flex: 1;
+        }
+
+        .student-text h2 {
+            font-size: 40px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            line-height: 1.1;
+        }
+
+        .student-text p {
+            color: var(--text-secondary);
+            font-size: 18px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .student-features-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, background-color 0.4s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateX(10px);
+            background: var(--card-hover-bg);
+        }
+
+        .feature-icon-wrapper {
+            background: linear-gradient(135deg, rgba(66, 133, 244, 0.15), rgba(155, 114, 203, 0.15));
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--gemini-purple);
+        }
+
+        .feature-content h4 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .feature-content p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* --- AUTHENTICATION MODAL --- */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .auth-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .auth-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.4s ease, border-color 0.4s ease;
+            box-shadow: 0 24px 60px var(--auth-box-shadow);
+            max-height: 90vh;
+            overflow-y: auto;
+            /* Prevent cut-off on small screens */
+        }
+
+        .auth-overlay.active .auth-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .auth-box h2 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .auth-box p.auth-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .auth-input:focus {
+            border-color: var(--gemini-blue);
+            background: var(--input-focus);
+        }
+
+        .auth-btn-main {
+            width: 100%;
+            background: linear-gradient(90deg, #4285f4, #9b72cb);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            margin-bottom: 24px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--gemini-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .hidden-form {
+            display: none;
+        }
+
+
+        /* =========================================================================
+           RESPONSIVE DESIGN (MEDIA QUERIES)
+           ========================================================================= */
+
+        /* Tablets & Smaller Desktops */
+        @media (min-width: 900px) {
+            .student-flex {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 4.5rem;
+            }
+
+            .section {
+                padding: 80px 8%;
+            }
+
+            .hero {
+                padding: 0 8%;
+            }
+
+            .section-header h2 {
+                font-size: 40px;
+            }
+        }
+
+        /* Mobile Devices */
+        @media (max-width: 899px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            /* Activate Hamburger Menu */
+            #hamburger-btn {
+                display: flex;
+            }
+
+            .nav-center-right {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: var(--nav-bg);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                padding: 32px 24px;
+                gap: 24px;
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+                /* Hidden state */
+                transform: translateY(-200%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.4s ease, opacity 0.4s ease;
+            }
+
+            .nav-center-right.active {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: all;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                text-align: center;
+                width: 100%;
+                gap: 32px;
+            }
+
+            .nav-links a {
+                font-size: 18px;
+            }
+
+            .nav-right {
+                flex-direction: column;
+                width: 100%;
+                gap: 16px;
+                border-top: 1px solid var(--border-color);
+                padding-top: 24px;
+            }
+
+            .nav-right button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Typography & Spacing Reductions */
+            h1 {
+                font-size: 3.5rem;
+                margin-top: 60px;
+            }
+
+            p.subtitle {
+                font-size: 1.25rem;
+                margin-bottom: 32px;
+            }
+
+            .section {
+                padding: 60px 5%;
+            }
+
+            .hero {
+                padding: 0 5%;
+            }
+
+            .section-header {
+                margin-bottom: 40px;
+            }
+
+            .section-header h2 {
+                font-size: 32px;
+            }
+
+            .student-text h2 {
+                font-size: 32px;
+            }
+
+            .card {
+                padding: 32px 24px;
+            }
+
+            .step-card {
+                padding: 32px 24px;
+            }
+        }
+
+        /* Small Mobile Devices */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2.75rem;
+            }
+
+            p.subtitle {
+                font-size: 1.1rem;
+            }
+
+            .hero-sparkle {
+                width: 40px;
+                height: 40px;
+            }
+
+            .btn-cta {
+                padding: 14px 24px;
+                font-size: 16px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .cta-container {
+                width: 100%;
+            }
+
+            .auth-box {
+                padding: 40px 24px;
+                border-radius: 20px;
+            }
+
+            .input-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .feature-item {
+                flex-direction: column;
+                gap: 16px;
+                padding: 20px;
+            }
+
+            .feature-item:hover {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <span class="material-symbols-outlined" style="margin-right: 8px; color: #4285f4;">school</span>
+            AI Teacher
+        </div>
+
+        <div class="nav-container-right">
+            <div class="nav-center-right" id="nav-menu">
+                <div class="nav-links">
+                    <a href="#subjects" class="nav-link">Subjects</a>
+                    <a href="#study-plans" class="nav-link">Study Plans</a>
+                    <a href="#for-students" class="nav-link">For Students</a>
+                </div>
+
+                <!-- DJANGO LOGIC: Check if user is logged in -->
+                <div class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span style="font-weight:500;">Hello, {{ user.first_name|default:user.username }}!</span>
+                    <a href="{% url 'logout' %}" class="btn-secondary" style="text-decoration:none;">Logout</a>
+                    {% else %}
+                    <button class="btn-secondary" id="nav-signin-btn">Student Login</button>
+                    <button class="btn-primary" id="nav-try-btn">Start Learning</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-persistent-controls">
+                <button class="icon-btn theme-toggle" id="theme-toggle">
+                    <span class="material-symbols-outlined" id="theme-icon">light_mode</span>
+                </button>
+                <button class="icon-btn" id="hamburger-btn">
+                    <span class="material-symbols-outlined" id="hamburger-icon">menu</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Error Messages Display -->
+    {% if messages %}
+    <div style="position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:9999;">
+        {% for message in messages %}
+        <div
+            style="background:var(--gemini-red); color:white; padding:12px 24px; border-radius:8px; margin-bottom:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Authentication Modal Overlay (ONLY RENDER IF NOT LOGGED IN) -->
+    {% if not user.is_authenticated %}
+    <div class="auth-overlay" id="auth-modal">
+        <div class="auth-box">
+            <button class="close-btn" id="close-modal-btn">&times;</button>
+
+            <!-- Sign In View (Wrapped in Django Form) -->
+            <form id="view-signin" method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="hero-sparkle" style="margin: 0 auto 16px; width: 40px; height: 40px;"></div>
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Log in to continue your lessons</p>
+
+                <div class="input-group">
+                    <!-- Added name="email" -->
+                    <input type="text" name="email" class="auth-input" placeholder="University Email" required>
+                </div>
+                <div class="input-group">
+                    <!-- Added name="password" -->
+                    <input type="password" name="password" class="auth-input" placeholder="Enter your password"
+                        required>
+                </div>
+
+                <!-- Changed to submit button -->
+                <button type="submit" class="auth-btn-main">Access Portal</button>
+
+                <div class="auth-switch">
+                    New student? <a href="#" id="show-signup">Enroll now</a>
+                </div>
+            </form>
+
+            <!-- Sign Up View (Wrapped in Django Form) -->
+            <form id="view-signup" class="hidden-form" method="POST" action="{% url 'signup' %}">
+                {% csrf_token %}
+                <div class="hero-sparkle" style="margin: 0 auto 16px; width: 40px; height: 40px;"></div>
+                <h2>Student Enrollment</h2>
+                <p class="auth-subtitle">Create your academic profile</p>
+
+                <div class="input-row">
+                    <!-- Added name attributes -->
+                    <input type="text" name="first_name" class="auth-input" placeholder="First name" required>
+                    <input type="text" name="last_name" class="auth-input" placeholder="Last name" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" name="email" class="auth-input" placeholder="Student Email address" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" class="auth-input" placeholder="Create secure password"
+                        required>
+                </div>
+
+                <!-- Changed to submit button -->
+                <button type="submit" class="auth-btn-main">Create Profile</button>
+
+                <div class="auth-switch">
+                    Already enrolled? <a href="#" id="show-signin">Log in instead</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 3D Environment Container -->
+    <div id="webgl-container"></div>
+
+    <!-- Hero Section -->
+    <main class="hero">
+        <div class="hero-sparkle" style="margin-bottom: 16px; margin-left: 5px;"></div>
+
+        <!-- DJANGO LOGIC: Show History if logged in -->
+        {% if user.is_authenticated %}
+        <h1>Welcome back, <br><span class="gradient-text">{{ user.first_name|default:user.username }}</span></h1>
+        <p class="subtitle">Supercharge your studies. From complex concepts to exam preparation, your 24/7
+            personal tutor is here.</p>
+
+        <div class="cta-container">
+            <button class="btn-cta" onclick="window.location.href='{% url 'dashboard' %}'">Resume Studies <span
+                    class="material-symbols-outlined">arrow_forward</span></button>
+        </div>
+        {% else %}
+        <h1>Your ultimate <br><span class="gradient-text">AI Teacher</span></h1>
+        <p class="subtitle">Supercharge your studies. From complex concepts to exam preparation, your 24/7
+            personal tutor is here.</p>
+        <div class="cta-container">
+            <!-- Redirects to dashboard safely -->
+            <button class="btn-cta" id="nav-signin-btn2">
+                Ask a Question <span class="material-symbols-outlined">menu_book</span>
+            </button>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- SECTION: Subjects -->
+    <section class="section transparent-top" id="subjects">
+        <div class="container">
+            <div class="section-header">
+                <h2>Explore Subjects</h2>
+                <p class="subtitle" style="margin: 0 auto;">Deep-dive into specialized fields with context-aware AI
+                    tutoring.</p>
+            </div>
+
+            <div class="grid-cards">
+                <div class="card">
+                    <div class="tag tag-blue">Popular</div>
+                    <div class="card-icon" style="color: var(--gemini-blue); background: rgba(66, 133, 244, 0.1);"><span
+                            class="material-symbols-outlined">data_object</span></div>
+                    <h3>Computer Science</h3>
+                    <p>Master Data Structures, Algorithms, Object-Oriented Programming (OOP), and core logic required
+                        for software engineering.</p>
+                </div>
+                <div class="card">
+                    <div class="tag tag-red">Hands-on</div>
+                    <div class="card-icon" style="color: var(--gemini-red); background: rgba(217, 101, 112, 0.1);"><span
+                            class="material-symbols-outlined">code_blocks</span></div>
+                    <h3>Web & App Dev</h3>
+                    <p>Full-stack development help. Debug your PHP, JavaScript, React, or build custom libraries in
+                        Python and C++.</p>
+                </div>
+                <div class="card">
+                    <div class="tag tag-purple">Advanced</div>
+                    <div class="card-icon" style="color: var(--gemini-yellow); background: rgba(251, 188, 4, 0.1);">
+                        <span class="material-symbols-outlined">security</span>
+                    </div>
+                    <h3>Cyber Security</h3>
+                    <p>Learn ethical hacking, network analysis, vulnerability assessments, and how to safely configure
+                        firewalls and servers.</p>
+                </div>
+                <div class="card">
+                    <div class="tag tag-blue">Foundational</div>
+                    <div class="card-icon" style="color: var(--gemini-purple); background: rgba(155, 114, 203, 0.1);">
+                        <span class="material-symbols-outlined">calculate</span>
+                    </div>
+                    <h3>Advanced Math</h3>
+                    <p>Step-by-step solutions for Calculus, Linear Algebra, and Discrete Mathematics to support your
+                        technical degrees.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: Study Plans -->
+    <section class="section alt-bg" id="study-plans">
+        <div class="container">
+            <div class="section-header">
+                <h2>Personalized Study Plans</h2>
+                <p class="subtitle" style="margin: 0 auto;">Stop guessing what to learn next. Let AI build your roadmap.
+                </p>
+            </div>
+
+            <div class="step-grid">
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <span class="material-symbols-outlined"
+                        style="color: var(--gemini-blue); font-size: 32px;">radar</span>
+                    <h3>Skill Assessment</h3>
+                    <p>Take a quick interactive quiz. The AI analyzes your current knowledge gaps and learning speed.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <span class="material-symbols-outlined"
+                        style="color: var(--gemini-purple); font-size: 32px;">route</span>
+                    <h3>Custom Roadmap</h3>
+                    <p>Receive a day-by-day itinerary tailored specifically to your university syllabus and exam
+                        deadlines.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <span class="material-symbols-outlined"
+                        style="color: var(--gemini-red); font-size: 32px;">target</span>
+                    <h3>Daily Missions</h3>
+                    <p>Log in daily to bite-sized tasks, practical coding exercises, and targeted reading materials.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <span class="material-symbols-outlined"
+                        style="color: var(--gemini-yellow); font-size: 32px;">workspace_premium</span>
+                    <h3>Exam Readiness</h3>
+                    <p>Take AI-generated mock exams based on previous years' patterns to ensure you score top grades.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: For Students -->
+    <section class="section" id="for-students">
+        <div class="container">
+            <div class="student-flex">
+                <div class="student-text">
+                    <div class="hero-sparkle" style="width: 32px; height: 32px; margin-bottom: 16px;"></div>
+                    <h2>Built entirely for<br><span class="gradient-text">Student Success</span></h2>
+                    <p>We understand the pressure of assignments, the confusion of complex lectures, and the stress of
+                        final exams. AI Teacher is designed to be the ultimate companion for your academic journey.</p>
+                    <button class="btn-primary" style="margin-top: 16px;">Create Free Account</button>
+                </div>
+
+                <div class="student-features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper">
+                            <span class="material-symbols-outlined">schedule</span>
+                        </div>
+                        <div class="feature-content">
+                            <h4>24/7 Availability</h4>
+                            <p>Stuck on a coding bug at 3 AM? Your AI tutor is always awake, ready to explain concepts
+                                instantly without judgment.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper" style="color: var(--gemini-blue);">
+                            <span class="material-symbols-outlined">psychology</span>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Socratic Teaching</h4>
+                            <p>Instead of just giving you the answers, the AI guides you to find the solution yourself,
+                                building true understanding.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper" style="color: var(--gemini-red);">
+                            <span class="material-symbols-outlined">upload_file</span>
+                        </div>
+                        <div class="feature-content">
+                            <h4>Analyze Notes & Code</h4>
+                            <p>Upload your lecture PDFs or paste your broken code. The AI will read your specific
+                                context and explain what's wrong.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Load Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            /* --- THEME TOGGLE LOGIC --- */
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const rootElement = document.documentElement;
+
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                rootElement.classList.add('light-mode');
+                themeIcon.textContent = 'dark_mode';
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                rootElement.classList.toggle('light-mode');
+                const isLightMode = rootElement.classList.contains('light-mode');
+
+                if (isLightMode) {
+                    themeIcon.textContent = 'dark_mode';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    themeIcon.textContent = 'light_mode';
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+
+            /* --- MOBILE MENU LOGIC --- */
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const navMenu = document.getElementById('nav-menu');
+            const navLinksList = document.querySelectorAll('.nav-link');
+
+            function toggleMobileMenu() {
+                navMenu.classList.toggle('active');
+                if (navMenu.classList.contains('active')) {
+                    hamburgerIcon.textContent = 'close';
+                } else {
+                    hamburgerIcon.textContent = 'menu';
+                }
+            }
+
+            function closeMobileMenu() {
+                if (navMenu.classList.contains('active')) {
+                    navMenu.classList.remove('active');
+                    hamburgerIcon.textContent = 'menu';
+                }
+            }
+
+            if (hamburgerBtn) hamburgerBtn.addEventListener('click', toggleMobileMenu);
+
+            navLinksList.forEach(link => {
+                link.addEventListener('click', closeMobileMenu);
+            });
+
+
+            /* --- UI INTERACTIONS (MODAL LOGIC) - NOW WITH NULL CHECKS --- */
+            const modal = document.getElementById('auth-modal');
+            const btnSignIn = document.getElementById('nav-signin-btn');
+            const btnSignIn2 = document.getElementById('nav-signin-btn2');
+            const btnTry = document.getElementById('nav-try-btn');
+            const btnClose = document.getElementById('close-modal-btn');
+
+            const viewSignIn = document.getElementById('view-signin');
+            const viewSignUp = document.getElementById('view-signup');
+            const linkShowSignUp = document.getElementById('show-signup');
+            const linkShowSignIn = document.getElementById('show-signin');
+
+            function openModal() {
+                if (!modal) return; // Failsafe
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                closeMobileMenu();
+            }
+
+            function closeModal() {
+                if (!modal) return; // Failsafe
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    if (viewSignIn && viewSignUp) {
+                        viewSignIn.classList.remove('hidden-form');
+                        viewSignUp.classList.add('hidden-form');
+                    }
+                }, 300);
+            }
+
+            // ONLY attach listeners if the buttons actually exist on the page
+            if (btnSignIn) btnSignIn.addEventListener('click', openModal);
+            if (btnSignIn2) btnSignIn2.addEventListener('click', openModal);
+            if (btnTry) btnTry.addEventListener('click', openModal);
+            if (btnClose) btnClose.addEventListener('click', closeModal);
+
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+
+            if (linkShowSignUp) {
+                linkShowSignUp.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    viewSignIn.classList.add('hidden-form');
+                    viewSignUp.classList.remove('hidden-form');
+                });
+            }
+
+            if (linkShowSignIn) {
+                linkShowSignIn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    viewSignUp.classList.add('hidden-form');
+                    viewSignIn.classList.remove('hidden-form');
+                });
+            }
+
+
+            /* --- 3D ANIMATION: Knowledge / Neural Network --- */
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Append canvas to the container
+            const container = document.getElementById('webgl-container');
+            if (container) {
+                container.appendChild(renderer.domElement);
+            }
+
+            const networkGroup = new THREE.Group();
+            scene.add(networkGroup);
+
+            const particleCount = window.innerWidth < 768 ? 100 : 200;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const velocities = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                const radius = 5.5 * Math.cbrt(Math.random());
+                const theta = Math.random() * 2 * Math.PI;
+                const phi = Math.acos(2 * Math.random() - 1);
+
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[i * 3 + 2] = radius * Math.cos(phi);
+
+                velocities.push(new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.015,
+                    (Math.random() - 0.5) * 0.015,
+                    (Math.random() - 0.5) * 0.015
+                ));
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0x4285f4, size: 0.08, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending
+            });
+
+            const particles = new THREE.Points(geometry, particleMaterial);
+            networkGroup.add(particles);
+
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0x9b72cb, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending
+            });
+
+            const lineGeometry = new THREE.BufferGeometry();
+            const linesMesh = new THREE.LineSegments(lineGeometry, lineMaterial);
+            networkGroup.add(linesMesh);
+
+            camera.position.z = 8;
+            networkGroup.position.x = window.innerWidth < 1024 ? 0 : 3.5;
+            if (window.innerWidth < 1024) camera.position.z = 10;
+
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            let windowHalfX = window.innerWidth / 2;
+            let windowHalfY = window.innerHeight / 2;
+
+            if (window.matchMedia("(pointer: fine)").matches) {
+                document.addEventListener('mousemove', (event) => {
+                    // FIXED: Check if modal exists before checking classList!
+                    if (!modal || !modal.classList.contains('active')) {
+                        mouseX = (event.clientX - windowHalfX);
+                        mouseY = (event.clientY - windowHalfY);
+                    }
+                });
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const positions = particles.geometry.attributes.position.array;
+                const linePositions = [];
+
+                for (let i = 0; i < particleCount; i++) {
+                    positions[i * 3] += velocities[i].x;
+                    positions[i * 3 + 1] += velocities[i].y;
+                    positions[i * 3 + 2] += velocities[i].z;
+
+                    const x = positions[i * 3], y = positions[i * 3 + 1], z = positions[i * 3 + 2];
+                    if (Math.sqrt(x * x + y * y + z * z) > 5.5) velocities[i].multiplyScalar(-1);
+
+                    for (let j = i + 1; j < particleCount; j++) {
+                        const dx = positions[i * 3] - positions[j * 3];
+                        const dy = positions[i * 3 + 1] - positions[j * 3];
+                        const dz = positions[i * 3 + 2] - positions[j * 3];
+
+                        if ((dx * dx + dy * dy + dz * dz) < 2.5) {
+                            linePositions.push(
+                                positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+                                positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
+                            );
+                        }
+                    }
+                }
+
+                particles.geometry.attributes.position.needsUpdate = true;
+                linesMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+
+                networkGroup.rotation.y += 0.0015;
+                networkGroup.rotation.x += 0.05 * (targetY - networkGroup.rotation.x);
+                networkGroup.rotation.y += 0.05 * (targetX - networkGroup.rotation.y);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                windowHalfX = window.innerWidth / 2;
+                windowHalfY = window.innerHeight / 2;
+
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                if (window.innerWidth < 1024) {
+                    networkGroup.position.x = 0;
+                    camera.position.z = 10;
+                } else {
+                    networkGroup.position.x = 3.5;
+                    camera.position.z = 8;
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
