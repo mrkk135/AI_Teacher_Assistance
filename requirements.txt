@@ -1,2 +1,7 @@
 django>=5.0
 gunicorn
+dotenv
+PyMuPDF
+docx
+pandas
+google.genai
