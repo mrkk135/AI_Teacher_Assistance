@@ -9,3 +9,4 @@ python-dotenv
 dj-database-url
 psycopg2-binary
 psycopg[binary]
+python-docx
