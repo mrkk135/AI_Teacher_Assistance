@@ -347,7 +347,7 @@ politely decline and remind them that you are focusing on {subject} right now.""
                     # ATTEMPT 2: Fallback logic after all retries fail
                     try:
                         backup_response = client.models.generate_content(
-                            model="gemini-3.6-flash", # <--- UPDATE THIS LINE
+                            model="gemini-3-flash-preview", # <--- UPDATE THIS LINE
                             contents=contents,
                             config=teacher_config
                         )
