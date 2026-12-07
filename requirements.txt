@@ -11,3 +11,9 @@ psycopg2-binary
 psycopg[binary]
 python-docx
 OpenAI
+dotenv
+pandas
+PyMuPDF
+python-docx
+openai
+google.genai
