@@ -14,12 +14,12 @@ from django.views.decorators.csrf import csrf_exempt
 from google import genai
 from google.genai import types
 from google.genai import errors
-from .utils import extract_text  
+from .utils import extract_text
 from django.conf import settings
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv() 
+load_dotenv()
 
 # -------------------------------------------------------------------
 # --- INITIALIZE CLOUDFLARE (PRIMARY) & GEMINI (SECONDARY) ---
@@ -54,17 +54,6 @@ def get_best_available_model():
     return "gemini-2.5-flash"
 
 GEMINI_MODEL_ID = get_best_available_model()
-
-
-
-# -------------------------------------------------------------------
-# --- For Load  favicon.ico in all pages ---
-# -------------------------------------------------------------------
-
-# def icon(request):
-#     return render(request, 'core/favicon.ico', content_type='image/x-icon')
-
-
 
 # -------------------------------------------------------------------
 # --- STANDARD DJANGO VIEWS ---
@@ -234,27 +223,27 @@ def ai_chat_endpoint(request):
             except Exception as e:
                 return JsonResponse({'error': f"Failed to extract file text: {str(e)}"}, status=500)
 
-        system_instruction = f"""You are an expert AI Teacher Assistant. 
+        system_instruction = f"""
+You are an expert AI Teacher Assistant. 
 Always structure your responses beautifully using rich Markdown. Use headings, 
 bullet points, bold text for emphasis, and tables. 
 You are currently teaching a {subject} class. Give only {subject} related answers. 
 if anyone you answer but at the end of your answer you must say "I hope this helps! 
-If you have any more questions, feel free to ask. 
-just change the subject name to the subject name provided by the user in the dashboard."""
+If you have any more questions, feel free to ask." 
+just change the subject name to the subject name provided by the user in the dashboard.
+where user want algorithm, programming, or any other subject related answers.
+give in proper structured format with proper headings, bullet points, and tables.
+If user ask any non teching subject related question then you must say "I am sorry, I can only provide assistance related to {subject}.
+
+"""
         
-        # Build Payload for Primary (Cloudflare / OpenAI format)
         cf_messages = [{"role": "system", "content": system_instruction}]
-        
-        # Build Payload for Secondary (Gemini format)
         gemini_contents = []
 
         if not is_new:
             for msg in db.get(chat_id, {}).get('messages', []):
-                # Cloudflare mapping
                 cf_role = "assistant" if msg['role'] == 'model' else "user"
                 cf_messages.append({"role": cf_role, "content": msg['content']})
-                
-                # Gemini mapping
                 gem_role = "model" if msg['role'] == 'model' else "user"
                 gemini_contents.append(
                     types.Content(role=gem_role, parts=[types.Part.from_text(text=msg['content'])])
@@ -273,6 +262,7 @@ just change the subject name to the subject name provided by the user in the das
             response = cf_client.chat.completions.create(
                 model="@cf/meta/llama-3.2-3b-instruct",
                 messages=cf_messages,
+                max_tokens=3000 # ADDED: Force Cloudflare to output long responses
             )
             final_ai_text = response.choices[0].message.content or ""
             
@@ -283,7 +273,8 @@ just change the subject name to the subject name provided by the user in the das
             try:
                 teacher_config = types.GenerateContentConfig(
                     system_instruction=system_instruction,
-                    temperature=0.7
+                    temperature=0.7,
+                    max_output_tokens=8192 # ADDED: Force Gemini to output long responses
                 )
                 backup_response = gemini_client.models.generate_content(
                     model=GEMINI_MODEL_ID,
